@@ -1,0 +1,126 @@
+\section{Idea}
+
+The algorithm does not find the optimal index set of the matrix directly.
+It transforms the matrix into a bunch of different matrices which are similar
+to the original matrix in the sense that the solution is the same for all of
+them. The aim is to get a matrix with such a simple structure that it is
+obvious how to find the solution for it.
+
+\begin{example}
+Let us assume that we have a matrix with non-negative entries, and in every row
+and every column exactly one zero exists:
+\[
+  \begin{bmatrix}
+    0 & 1 & 2\\
+    7 & 4 & 0\\
+    1 & 0 & 2
+  \end{bmatrix}.
+\]
+Then the solution should be $\{a_{11};\, a_{23};\, a_{32}\}$.
+\end{example}
+
+In case the matrix has zeros in every column and row, but there may be more
+than one of them:
+\[
+  \begin{bmatrix}
+    0 & 0 & 1\\
+    6 & 5 & \pick{0}\\
+    0 & 7 & 2
+  \end{bmatrix}
+  \;\longrightarrow\;
+  \begin{bmatrix}
+    0 & \pick{0}\\
+    0 & 7
+  \end{bmatrix}
+  \;\longrightarrow\;
+  \begin{bmatrix}
+    \pick{0}
+  \end{bmatrix}
+  \;\longrightarrow\;
+  \{a_{23};\, a_{12};\, a_{31}\}.
+\]
+We may find a zero that is the only one in its column or row, take it as the
+first index, and delete its row and column. We continue until we get all $n$
+indices, if it is possible.
+
+\subsection*{When the greedy choice fails}
+
+In case there is no such element, like here,
+\[
+  \begin{bmatrix}
+    0 & 1 & 0\\
+    0 & 0 & 0\\
+    1 & 0 & 1
+  \end{bmatrix},
+\]
+there are a few different solutions, and, as in the last example, the greedy
+choice may be not optimal. For example, if we take the first element to cover
+the first row, then the second, then in the last step only the element $1$
+will remain.
+
+\paragraph{Bad solution.}
+\[
+  \begin{bmatrix}
+    0 & 1 & 0\\
+    0 & 0 & 0\\
+    1 & 0 & 1
+  \end{bmatrix}
+  \to
+  \underset{\{a_{11}\}}{%
+  \begin{bmatrix}
+    \pick{0} & \del{1} & \del{0}\\
+    \del{0} & 0 & 0\\
+    \del{1} & 0 & 1
+  \end{bmatrix}}
+  \to
+  \underset{\{a_{11};\, a_{22}\}}{%
+  \begin{bmatrix}
+    \pick{0} & \del{1} & \del{0}\\
+    \del{0} & \pick{0} & \del{0}\\
+    \del{1} & \del{0} & 1
+  \end{bmatrix}}
+  \to
+  \underset{\{a_{11};\, a_{22};\, a_{33}\}}{%
+  \begin{bmatrix}
+    \pick{0} & \del{1} & \del{0}\\
+    \del{0} & \pick{0} & \del{0}\\
+    \del{1} & \del{0} & \pick{1}
+  \end{bmatrix}}
+\]
+and the sum is $1$ instead of $0$.
+
+\paragraph{Fix.}
+In this case we can pass through the matrix from the upper-left corner to the
+lower-right corner and turn the zeros which have other zeros both in their row
+and in their column into, for example, $1$:
+\[
+  \begin{bmatrix}
+    0 & 1 & 0\\
+    0 & 0 & 0\\
+    1 & 0 & 1
+  \end{bmatrix}
+  \to
+  \begin{bmatrix}
+    \changed{1} & 1 & 0\\
+    0 & 0 & 0\\
+    1 & 0 & 1
+  \end{bmatrix}
+  \to
+  \begin{bmatrix}
+    1 & 1 & 0\\
+    0 & \changed{1} & 0\\
+    1 & 0 & 1
+  \end{bmatrix}
+  \to
+  \begin{bmatrix}
+    1 & 1 & 0\\
+    0 & 1 & \changed{1}\\
+    1 & 0 & 1
+  \end{bmatrix}.
+\]
+The solution will be $0$ as well: it cannot be bigger, because in every row and
+column there is one $0$, and it cannot be less, because we have only
+non-negative elements. The solution is
+\[
+  \{a_{13};\, a_{21};\, a_{32}\}, \qquad \text{sum} = 0.
+\]

@@ -1,0 +1,59 @@
+\section{Algorithm}
+
+The steps below follow the handout~\cite{tiny-paper}.
+
+\begin{algo}[Hungarian algorithm]\label{alg:hungarian}\leavevmode
+\begin{description}[leftmargin=1.5em, style=nextline]
+
+  \item[Step 0.]
+    If necessary, convert the problem from a maximum assignment into a minimum
+    assignment. We do this by
+    \[
+      A' = \max_{i,j}(a_{ij}) \cdot
+      \underbrace{\begin{pmatrix}
+        1 & \cdots & 1\\
+        \vdots & \ddots & \vdots\\
+        1 & \cdots & 1
+      \end{pmatrix}}_{n \times n}
+      - A .
+    \]
+
+  \item[Step 1.]
+    From each row subtract off the row minimum.
+
+  \item[Step 2.]
+    From each column subtract off the column minimum.
+
+  \item[Step 3.]
+    Use as few lines (horizontal or vertical) as possible to cover all zeros in
+    the matrix. There is no easy rule to do this --- basically trial and error.
+    Suppose you use $k$ lines.
+    \begin{enumerate}[label=\alph*)]
+      \item If $k = n$, go to Step~4.
+      \item If $k < n$, let $m$ be the minimum uncovered number. Subtract $m$
+        from every uncovered number. Add $m$ to every number covered with two
+        lines. Go back to the start of Step~3.
+    \end{enumerate}
+
+  \item[Step 4.]
+    Starting with the top row, work your way downwards as you make (unique)
+    assignments. An assignment can be made when there is exactly one zero in a
+    row. Once an assignment is made, delete that row and column from the
+    matrix.
+
+    If you cannot make all $n$ assignments and all remaining rows contain more
+    than one zero, switch to columns. Starting with the left column, work your
+    way rightwards as you make assignments.
+
+    Iterate between row assignments and column assignments until you have made
+    as many unique assignments as possible. If you still haven't made $n$
+    assignments and you cannot make a unique assignment either with rows or
+    columns, make one arbitrarily by selecting a cell with a zero in it. Then
+    try to make unique row and/or column assignments.
+\end{description}
+\end{algo}
+
+\begin{theorem}\label{thm:main}
+The Hungarian Algorithm~\ref{alg:hungarian} solves the optimal assignment
+problem.
+\end{theorem}

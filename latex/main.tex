@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black]{hyperref}
+
+% ---------- Theorem-like environments ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{konig}{K\H{o}nig's theorem (graph theory)}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{algo}{Algorithm}
+\newtheorem*{example}{Example}
+
+% ---------- Macros ----------
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\pick}[1]{\boxed{#1}}            % chosen (assigned) entry
+\newcommand{\del}[1]{\textcolor{gray!60}{#1}} % entry in a deleted row/column
+\newcommand{\changed}[1]{\textcolor{red!70!black}{#1}}
+
+\title{The Hungarian Algorithm\\[0.3em]\large Lecture notes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-problem}
+\input{sections/03-idea}
+\input{sections/04-algorithm}
+\input{sections/05-proof}
+
+\input{sections/99-references}
+
+\end{document}

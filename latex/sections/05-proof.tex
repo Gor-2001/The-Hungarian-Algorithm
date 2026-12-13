@@ -1,0 +1,204 @@
+\section{Proof of Theorem~\ref{thm:main}}
+
+\subsection{Steps 1 and 2}
+
+In Steps 1 and 2 we do not change the order of rows and columns, and we change
+the value of every element of a row (or column) in the same way.
+
+So assume we change row one:
+\[
+  A' = A -
+  \begin{pmatrix}
+    1 & 1 & \cdots & 1\\
+    0 & 0 & \cdots & 0\\
+    \vdots & & & \vdots\\
+    0 & 0 & \cdots & 0
+  \end{pmatrix}
+  \cdot \min_{j} a_{1j}.
+\]
+Then the solutions for $A'$ and $A$ are the same, and
+\[
+  \text{optimal sum of } A' = \text{optimal sum of } A - \min_{j} a_{1j}.
+\]
+The optimum for $A'$ cannot be worse than that, because we can choose the same
+indices; and it cannot be better, because if there were a better index set for
+$A'$, it would be better for $A$ too. That is a contradiction, since then the
+solution for $A$ was not optimal in the first place.
+
+For Step 3 we need one more lemma to connect the covering lines with the
+assignment problem.
+
+\subsection{Covering lines and independent zeros}
+
+Call a set of zeros of a matrix \emph{independent} if no two of them lie in the
+same row or in the same column.
+
+\begin{itemize}
+  \item Property ``$\mathcal{A}$'': the zeros of the matrix cannot be covered
+    with fewer than $n$ lines.
+  \item Property ``$\mathcal{B}$'': the matrix has $n$ independent zeros (so
+    every row and every column contains one of them).
+\end{itemize}
+
+\begin{lemma}\label{lem:lines}
+For every matrix these two properties are the same: $\mathcal{A}
+\Leftrightarrow \mathcal{B}$.
+\end{lemma}
+
+Before the proof of the lemma, a few definitions have to be introduced.
+
+\begin{definition}[Bipartite graph~\cite{wiki-bipartite}]
+In graph theory, a \emph{bipartite graph} is a graph whose vertices can be
+divided into two disjoint and independent sets $U$ and $V$; that is, every edge
+connects a vertex in $U$ to one in $V$.
+\end{definition}
+
+\begin{definition}[Matching]
+A \emph{matching} is a set of edges with no common vertices.
+\end{definition}
+
+\begin{definition}[Vertex cover]
+A \emph{vertex cover} is a set of vertices that touches every edge.
+\end{definition}
+
+\begin{konig}
+In a bipartite graph~\cite{wiki-konig},
+\[
+  \text{maximum matching size} = \text{minimum vertex cover size}.
+\]
+\end{konig}
+
+Now, having all of this, we introduce a bipartite graph $G$ which should
+represent our matrix $A$:
+\begin{itemize}
+  \item the part $U \subset G$ consists of the rows of the matrix,
+    $R_1, \dots, R_n$;
+  \item the part $V \subset G$ consists of the columns of the matrix,
+    $C_1, \dots, C_n$;
+  \item an edge $R_i - C_j$ exists if and only if $a_{ij} = 0$.
+\end{itemize}
+
+\begin{example}
+\[
+  A =
+  \begin{bmatrix}
+    0 & 1 & 2\\
+    7 & 0 & 3\\
+    0 & 6 & 0
+  \end{bmatrix}
+  \qquad
+  \vcenter{\hbox{%
+  \begin{tikzpicture}[
+      vertex/.style={circle, draw, minimum size=7mm, inner sep=0pt},
+      node distance=6mm and 22mm]
+    \node[vertex] (R1) {$R_1$};
+    \node[vertex, below=of R1] (R2) {$R_2$};
+    \node[vertex, below=of R2] (R3) {$R_3$};
+    \node[vertex, right=of R1] (C1) {$C_1$};
+    \node[vertex, below=of C1] (C2) {$C_2$};
+    \node[vertex, below=of C2] (C3) {$C_3$};
+    \node[above=2mm of R1] {$U$};
+    \node[above=2mm of C1] {$V$};
+    \node[left=6mm of R2] {$G$};
+    \draw (R1) -- (C1);
+    \draw (R2) -- (C2);
+    \draw (R3) -- (C1);
+    \draw (R3) -- (C3);
+  \end{tikzpicture}}}
+\]
+\end{example}
+
+For our graph $G$:
+\begin{itemize}
+  \item if the maximum matching size is $n$, we say property ``$\mathcal{C}$''
+    is true;
+  \item if the minimum vertex cover size is $n$, we say property
+    ``$\mathcal{D}$'' is true.
+\end{itemize}
+K\H{o}nig's theorem states that $\mathcal{C} \Leftrightarrow \mathcal{D}$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:lines}]
+We will show that $\mathcal{C} \Leftrightarrow \mathcal{B}$ and
+$\mathcal{A} \Leftrightarrow \mathcal{D}$, and so we get
+\[
+  \mathcal{A} \Leftrightarrow \mathcal{D} \Leftrightarrow \mathcal{C}
+  \Leftrightarrow \mathcal{B},
+\]
+and as a result $\mathcal{A} \Leftrightarrow \mathcal{B}$.
+
+Indeed, if the fewest number of lines covering the zeros of the matrix is $n$,
+then it means that to touch every edge in the graph (every $0$) we had to choose
+at least $n$ vertices (rows or columns) to have touched them all.
+
+On the other hand, if the maximum number of edges (zeros) that can be found
+that do not have common vertices (do not share a row or column in the matrix)
+is $n$, then there are $n$ independent zeros.
+\end{proof}
+
+As a result, after Step~3(a), Step~4 will solve the problem, in every
+iteration cutting the matrix by one row and one column.
+
+\subsection{Step 3(b)}
+
+Now we should show that after Step~3(b) the solution of the new matrix remains
+the same, and that the algorithm will halt, that is, it will finish in finitely
+many steps and will not get into an infinite loop
+$3 \to 3(\mathrm{b}) \to 3 \to 3(\mathrm{b}) \to \cdots$.
+
+\paragraph{Termination.}
+First of all, every time we perform Step~3(b) we add one more $0$ to the
+matrix, which eventually leads to all zeros in the matrix if the property
+$k = n$ is not satisfied before.
+
+\paragraph{The optimal assignment is preserved.}
+Second, we preserve the optimal assignment. Write $\delta$ for the minimum
+uncovered number $m$ from Step~3(b). The transformation in Step~3(b) is
+equivalent to this one~\cite{wiki-hungarian}, which we denote by $R^{-}C^{+}$:
+\begin{itemize}
+  \item subtracting $\delta$ from each uncovered row;
+  \item adding $\delta$ to each covered column.
+\end{itemize}
+Indeed, let us fix an arbitrary cell $a_{ij}$, try both transformations and see
+what happens:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{6.4cm}}
+  \toprule
+  Cell $a_{ij}$ & Step 3(b) & $R^{-}C^{+}$\\
+  \midrule
+  Not covered
+    & $a'_{ij} = a_{ij} - \delta$
+    & $a'_{ij} = a_{ij} - \delta$ \quad (uncovered row)\\
+  Covered by row, not by column
+    & $a'_{ij} = a_{ij}$ \quad (nothing)
+    & $a'_{ij} = a_{ij}$ \quad (nothing)\\
+  Covered by column, not by row
+    & $a'_{ij} = a_{ij}$ \quad (nothing)
+    & $a'_{ij} = a_{ij} + \delta - \delta = a_{ij}$ \quad (uncovered row and
+      covered column)\\
+  Covered by both
+    & $a'_{ij} = a_{ij} + \delta$
+    & $a'_{ij} = a_{ij} + \delta$ \quad (covered column)\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+This representation is useful because one may consider any complete
+assignment: it contains exactly one element in each row and in each column.
+The total change in its cost is
+\[
+  -\delta\,(n - k_r) + \delta\, k_c,
+\]
+where
+\begin{itemize}
+  \item $k_r$ is the number of covered rows,
+  \item $k_c$ is the number of covered columns.
+\end{itemize}
+Since the total number of covering lines is $k = k_r + k_c$, the change becomes
+\[
+  \delta\,(k - n).
+\]
+This quantity is independent of the assignment. Hence every complete
+assignment changes its cost by the same amount, and the optimal assignment
+remains the same.
