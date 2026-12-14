@@ -1,59 +1,60 @@
-\section{Algorithm}
+\section{Algorithm}\label{sec:algorithm}
 
-The steps below follow the handout~\cite{tiny-paper}.
+The steps below follow the handout~\cite{tiny-paper}. Here $A \in \R^{n \times n}$
+is the cost matrix and $J_n$ denotes the $n \times n$ matrix whose entries are
+all equal to $1$.
 
 \begin{algo}[Hungarian algorithm]\label{alg:hungarian}\leavevmode
 \begin{description}[leftmargin=1.5em, style=nextline]
 
   \item[Step 0.]
-    If necessary, convert the problem from a maximum assignment into a minimum
-    assignment. We do this by
+    If necessary, convert the problem from a maximization problem into a
+    minimization problem by replacing $A$ with
     \[
-      A' = \max_{i,j}(a_{ij}) \cdot
-      \underbrace{\begin{pmatrix}
-        1 & \cdots & 1\\
-        \vdots & \ddots & \vdots\\
-        1 & \cdots & 1
-      \end{pmatrix}}_{n \times n}
-      - A .
+      A' = \Bigl(\max_{i,j} a_{ij}\Bigr) J_n - A .
     \]
 
   \item[Step 1.]
-    From each row subtract off the row minimum.
+    Subtract the minimum of each row from every entry of that row.
 
   \item[Step 2.]
-    From each column subtract off the column minimum.
+    Subtract the minimum of each column from every entry of that column.
 
   \item[Step 3.]
-    Use as few lines (horizontal or vertical) as possible to cover all zeros in
-    the matrix. There is no easy rule to do this --- basically trial and error.
-    Suppose you use $k$ lines.
+    Cover all zeros of the matrix with as few lines (rows or columns) as
+    possible. There is no simple rule for doing this; in practice it is a
+    matter of trial and error. Suppose that $k$ lines are used.
     \begin{enumerate}[label=\alph*)]
       \item If $k = n$, go to Step~4.
-      \item If $k < n$, let $m$ be the minimum uncovered number. Subtract $m$
-        from every uncovered number. Add $m$ to every number covered with two
-        lines. Go back to the start of Step~3.
+      \item If $k < n$, let $m$ be the smallest uncovered entry. Subtract $m$
+        from every uncovered entry and add $m$ to every entry covered by two
+        lines. Then return to the beginning of Step~3.
     \end{enumerate}
 
   \item[Step 4.]
-    Starting with the top row, work your way downwards as you make (unique)
-    assignments. An assignment can be made when there is exactly one zero in a
-    row. Once an assignment is made, delete that row and column from the
-    matrix.
+    Starting with the top row and working downwards, make unique assignments:
+    an assignment can be made in a row that contains exactly one zero. Once an
+    assignment has been made, delete its row and column from the matrix.
 
-    If you cannot make all $n$ assignments and all remaining rows contain more
-    than one zero, switch to columns. Starting with the left column, work your
-    way rightwards as you make assignments.
+    If not all $n$ assignments have been made and every remaining row contains
+    more than one zero, switch to columns: starting with the leftmost column
+    and working to the right, make assignments in the same way.
 
-    Iterate between row assignments and column assignments until you have made
-    as many unique assignments as possible. If you still haven't made $n$
-    assignments and you cannot make a unique assignment either with rows or
-    columns, make one arbitrarily by selecting a cell with a zero in it. Then
-    try to make unique row and/or column assignments.
+    Alternate between row and column assignments until you have made as many
+    unique assignments as possible. If fewer than $n$ assignments have been
+    made and no unique assignment is possible in any row or column, make an
+    arbitrary assignment by selecting any cell that contains a zero. Then
+    continue making unique row and/or column assignments. If an arbitrary
+    choice leads to a dead end, undo it and select a different zero (see
+    Remark~\ref{rem:step4}).
 \end{description}
 \end{algo}
 
 \begin{theorem}\label{thm:main}
-The Hungarian Algorithm~\ref{alg:hungarian} solves the optimal assignment
-problem.
+Let $A$ be a cost matrix with integer entries.\footnote{This is the usual
+setting, since costs are measured in the smallest unit of currency. Rational
+costs can be made integer by multiplying all of them by a common denominator,
+which does not change the optimal assignments.} Then the Hungarian algorithm
+(Algorithm~\ref{alg:hungarian}) terminates after finitely many steps and
+returns an optimal assignment for $A$.
 \end{theorem}

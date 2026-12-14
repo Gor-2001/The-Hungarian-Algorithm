@@ -1,39 +1,51 @@
-\section{The problem}
+\section{The problem}\label{sec:problem}
 
-Let us assume that there are $3$ workers and $3$ tasks, and for every worker to
-do each task we have to pay a certain amount of money $a_{ij}$, where $i$ is the
-worker number and $j$ is the task number. We have to do all the tasks, and we
-may assign every worker only one task.
+Suppose there are $3$ workers and $3$ tasks, and that assigning worker $i$ to
+task $j$ costs $a_{ij}$. Every task must be done, and each worker can be
+assigned only one task.
 
-You can think about it as a matrix
+The costs can be arranged in a matrix
 \[
   A =
   \begin{bmatrix}
     8 & 4 & 7\\
     5 & 2 & 3\\
     9 & 4 & 8
-  \end{bmatrix},
+  \end{bmatrix}.
 \]
-where we want to choose elements $a_{i_1 j_1}$, $a_{i_2 j_2}$ and $a_{i_3 j_3}$
-such that
+We want to choose entries $a_{i_1 j_1}$, $a_{i_2 j_2}$ and $a_{i_3 j_3}$ such
+that no two of them lie in the same row or in the same column, that is,
 \[
-  i_1 \neq i_2 \neq i_3 \neq i_1
-  \quad\text{and}\quad
-  j_1 \neq j_2 \neq j_3 \neq j_1,
+  \{i_1, i_2, i_3\} = \{j_1, j_2, j_3\} = \{1, 2, 3\},
 \]
-and we want to take the minimum of the sum over all such triples:
+and, among all such triples, we want the one with the smallest sum:
 \[
   a_{i_1 j_1} + a_{i_2 j_2} + a_{i_3 j_3} \;\longrightarrow\; \min .
 \]
 
-In other words, we want to find
-\[
-  \min_{P} \bigl(\Tr(P \cdot A)\bigr),
-\]
-where $P$ is an $n \times n$ permutation matrix and $\Tr$ is the trace of a
-matrix, $\Tr(C) = c_{11} + c_{22} + \dots + c_{nn}$.
+More generally, let there be $n$ workers and $n$ tasks with cost matrix
+$A = (a_{ij}) \in \R^{n \times n}$. Every assignment corresponds to a
+permutation $\sigma \in S_n$ of the set $\{1, \dots, n\}$: worker $i$ is given
+task $\sigma(i)$. The cost of this assignment is
+\begin{equation}\label{eq:cost}
+  c_A(\sigma) \defeq \sum_{i=1}^{n} a_{i\sigma(i)} = \tr\bigl(P_\sigma^\top A\bigr),
+\end{equation}
+where $P_\sigma$ is the permutation matrix with ones exactly at the positions
+$(i, \sigma(i))$, and $\tr$ denotes the trace of a matrix,
+$\tr(C) = c_{11} + c_{22} + \dots + c_{nn}$. In other words, we want to find
+\begin{equation}\label{eq:opt}
+  \opt(A) \defeq \min_{\sigma \in S_n} c_A(\sigma)
+  = \min_{P} \tr\bigl(P^\top A\bigr),
+\end{equation}
+where the last minimum is taken over all $n \times n$ permutation matrices $P$.
 
-Also (the algorithm works in such a way) we will find the minimizing
-\emph{elements}, not just the minimum value of the sum; from the elements we can
-always get the minimum of the sum afterwards. So our aim is to find the optimal
-index set $\{a_{ij}\}$ without repetitions (of rows and of columns).
+Moreover, because of the way the algorithm works, it finds a minimizing
+permutation $\sigma$ itself, not only the minimum value $\opt(A)$; the minimum
+value is then obtained by simply adding up the chosen entries. We call such a
+$\sigma$ an \emph{optimal assignment} and describe it by the set of positions
+of its entries,
+\[
+  \bigl\{(1, \sigma(1)), (2, \sigma(2)), \dots, (n, \sigma(n))\bigr\},
+\]
+in which no row and no column appears more than once. We record positions
+rather than values, since different entries may have the same value.

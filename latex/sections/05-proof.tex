@@ -1,81 +1,107 @@
-\section{Proof of Theorem~\ref{thm:main}}
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
 
-\subsection{Steps 1 and 2}
+Throughout the proof we use the notation $c_A(\sigma)$ and $\opt(A)$ from
+\eqref{eq:cost} and \eqref{eq:opt}. The proof consists of four parts. We show
+that Steps~1 and~2 preserve the optimal assignments
+(Section~\ref{sec:steps12}); that when Step~4 is reached, the matrix contains
+$n$ independent zeros (Section~\ref{sec:lines}); that Step~3(b) preserves the
+optimal assignments and that the algorithm terminates
+(Section~\ref{sec:step3b}); and finally that the zeros found in Step~4 form an
+optimal assignment (Section~\ref{sec:conclusion}).
 
-In Steps 1 and 2 we do not change the order of rows and columns, and we change
-the value of every element of a row (or column) in the same way.
+\subsection{Steps 1 and 2}\label{sec:steps12}
 
-So assume we change row one:
+Steps 1 and 2 do not change the order of the rows and columns; they only
+subtract the same number from all entries of a single row (or column).
+
+Suppose, for example, that Step~1 is applied to the first row, and let
+$\alpha \defeq \min_{j} a_{1j}$. Then
 \[
-  A' = A -
+  A' = A - \alpha
   \begin{pmatrix}
     1 & 1 & \cdots & 1\\
     0 & 0 & \cdots & 0\\
     \vdots & & & \vdots\\
     0 & 0 & \cdots & 0
-  \end{pmatrix}
-  \cdot \min_{j} a_{1j}.
+  \end{pmatrix}.
 \]
-Then the solutions for $A'$ and $A$ are the same, and
+Every assignment $\sigma$ contains exactly one entry of the first row, namely
+$a_{1\sigma(1)}$, which decreases by $\alpha$, while all other chosen entries
+stay the same. Hence
+\begin{equation}\label{eq:row-shift}
+  c_{A'}(\sigma) = c_A(\sigma) - \alpha \qquad \text{for every } \sigma \in S_n.
+\end{equation}
+We claim that $A'$ and $A$ have the same optimal assignments, and that
 \[
-  \text{optimal sum of } A' = \text{optimal sum of } A - \min_{j} a_{1j}.
+  \opt(A') = \opt(A) - \alpha.
 \]
-The optimum for $A'$ cannot be worse than that, because we can choose the same
-indices; and it cannot be better, because if there were a better index set for
-$A'$, it would be better for $A$ too. That is a contradiction, since then the
-solution for $A$ was not optimal in the first place.
+Indeed, let $\sigma^*$ be an optimal assignment for $A$. The optimum for $A'$
+cannot be larger than $\opt(A) - \alpha$, because we can choose the same
+positions: by \eqref{eq:row-shift}, $c_{A'}(\sigma^*) = \opt(A) - \alpha$. It
+also cannot be smaller: if some $\sigma$ satisfied
+$c_{A'}(\sigma) < \opt(A) - \alpha$, then by \eqref{eq:row-shift} we would have
+$c_A(\sigma) < \opt(A)$, which contradicts the optimality of $\sigma^*$. Hence
+$\opt(A') = \opt(A) - \alpha$, and by \eqref{eq:row-shift} an assignment is
+optimal for $A'$ if and only if it is optimal for $A$. The same argument
+applies to every row and, in the same way, to every column.
 
-For Step 3 we need one more lemma to connect the covering lines with the
-assignment problem.
+Moreover, after Step~1 all entries of the matrix are non-negative and every row
+contains a zero. Step~2 keeps all entries non-negative (every column minimum is
+already non-negative) and creates a zero in every column.
 
-\subsection{Covering lines and independent zeros}
+To handle Step~3 we need one more lemma, which connects the covering lines with
+the assignment problem.
 
-Call a set of zeros of a matrix \emph{independent} if no two of them lie in the
-same row or in the same column.
+\subsection{Covering lines and independent zeros}\label{sec:lines}
 
+We call a set of zeros of a matrix \emph{independent} if no two of them lie in
+the same row or in the same column. Consider the following two properties of an
+$n \times n$ matrix:
 \begin{itemize}
   \item Property ``$\mathcal{A}$'': the zeros of the matrix cannot be covered
     with fewer than $n$ lines.
   \item Property ``$\mathcal{B}$'': the matrix has $n$ independent zeros (so
-    every row and every column contains one of them).
+    every row and every column contains exactly one of them).
 \end{itemize}
 
 \begin{lemma}\label{lem:lines}
-For every matrix these two properties are the same: $\mathcal{A}
-\Leftrightarrow \mathcal{B}$.
+For every $n \times n$ matrix, these two properties are equivalent:
+$\mathcal{A} \Leftrightarrow \mathcal{B}$.
 \end{lemma}
 
-Before the proof of the lemma, a few definitions have to be introduced.
+Before proving the lemma, we recall a few definitions from graph theory.
 
 \begin{definition}[Bipartite graph~\cite{wiki-bipartite}]
-In graph theory, a \emph{bipartite graph} is a graph whose vertices can be
-divided into two disjoint and independent sets $U$ and $V$; that is, every edge
-connects a vertex in $U$ to one in $V$.
+A \emph{bipartite graph} is a graph $G = (U \cup V, E)$ whose vertex set is
+divided into two disjoint sets $U$ and $V$ such that every edge in $E$
+connects a vertex in $U$ to a vertex in $V$.
 \end{definition}
 
 \begin{definition}[Matching]
-A \emph{matching} is a set of edges with no common vertices.
+A \emph{matching} in a graph is a set of edges, no two of which share a
+vertex. We denote the maximum size of a matching in $G$ by $\nu(G)$.
 \end{definition}
 
 \begin{definition}[Vertex cover]
-A \emph{vertex cover} is a set of vertices that touches every edge.
+A \emph{vertex cover} of a graph is a set of vertices such that every edge has
+at least one endpoint in the set. We denote the minimum size of a vertex cover
+of $G$ by $\tau(G)$.
 \end{definition}
 
 \begin{konig}
-In a bipartite graph~\cite{wiki-konig},
+For every bipartite graph $G$~\cite{wiki-konig},
 \[
-  \text{maximum matching size} = \text{minimum vertex cover size}.
+  \nu(G) = \tau(G).
 \]
 \end{konig}
 
-Now, having all of this, we introduce a bipartite graph $G$ which should
-represent our matrix $A$:
+With these definitions in place, we associate with an $n \times n$ matrix $A$
+the bipartite graph $G = (U \cup V, E)$, where
 \begin{itemize}
-  \item the part $U \subset G$ consists of the rows of the matrix,
-    $R_1, \dots, R_n$;
-  \item the part $V \subset G$ consists of the columns of the matrix,
-    $C_1, \dots, C_n$;
-  \item an edge $R_i - C_j$ exists if and only if $a_{ij} = 0$.
+  \item $U = \{R_1, \dots, R_n\}$ consists of the rows of the matrix;
+  \item $V = \{C_1, \dots, C_n\}$ consists of the columns of the matrix;
+  \item $E = \bigl\{\{R_i, C_j\} : a_{ij} = 0\bigr\}$, that is, the vertices
+    $R_i$ and $C_j$ are joined by an edge if and only if $a_{ij} = 0$.
 \end{itemize}
 
 \begin{example}
@@ -108,74 +134,99 @@ represent our matrix $A$:
 \]
 \end{example}
 
-For our graph $G$:
+Note that $\nu(G) \leq n$, because every edge of a matching uses a different
+vertex of $U$, and $\tau(G) \leq n$, because $U$ itself is a vertex cover. For
+the graph $G$ we define two more properties:
 \begin{itemize}
-  \item if the maximum matching size is $n$, we say property ``$\mathcal{C}$''
-    is true;
-  \item if the minimum vertex cover size is $n$, we say property
-    ``$\mathcal{D}$'' is true.
+  \item Property ``$\mathcal{C}$'': $\nu(G) = n$.
+  \item Property ``$\mathcal{D}$'': $\tau(G) = n$.
 \end{itemize}
-K\H{o}nig's theorem states that $\mathcal{C} \Leftrightarrow \mathcal{D}$.
+By K\H{o}nig's theorem, $\mathcal{C} \Leftrightarrow \mathcal{D}$.
 
 \begin{proof}[Proof of Lemma~\ref{lem:lines}]
-We will show that $\mathcal{C} \Leftrightarrow \mathcal{B}$ and
-$\mathcal{A} \Leftrightarrow \mathcal{D}$, and so we get
+We show that $\mathcal{C} \Leftrightarrow \mathcal{B}$ and
+$\mathcal{A} \Leftrightarrow \mathcal{D}$. Together with K\H{o}nig's theorem
+this gives
 \[
   \mathcal{A} \Leftrightarrow \mathcal{D} \Leftrightarrow \mathcal{C}
   \Leftrightarrow \mathcal{B},
 \]
-and as a result $\mathcal{A} \Leftrightarrow \mathcal{B}$.
+and hence $\mathcal{A} \Leftrightarrow \mathcal{B}$.
 
-Indeed, if the fewest number of lines covering the zeros of the matrix is $n$,
-then it means that to touch every edge in the graph (every $0$) we had to choose
-at least $n$ vertices (rows or columns) to have touched them all.
+Covering a row or a column of the matrix by a line corresponds to choosing the
+vertex $R_i$ or $C_j$ of $G$, and a set of lines covers all zeros of the matrix
+exactly when the corresponding vertices touch every edge of $G$. Hence the
+minimum number of lines needed to cover the zeros of the matrix equals
+$\tau(G)$. In particular, at least $n$ lines are needed if and only if
+$\tau(G) \geq n$, which, since $\tau(G) \leq n$, means $\tau(G) = n$. This
+proves $\mathcal{A} \Leftrightarrow \mathcal{D}$.
 
-On the other hand, if the maximum number of edges (zeros) that can be found
-that do not have common vertices (do not share a row or column in the matrix)
-is $n$, then there are $n$ independent zeros.
+Similarly, a set of zeros is independent exactly when the corresponding edges
+have no common vertices (the zeros do not share a row or a column), that is,
+when the edges form a matching. Hence $\nu(G) = n$ if and only if the matrix
+has $n$ independent zeros. This proves $\mathcal{C} \Leftrightarrow
+\mathcal{B}$.
 \end{proof}
 
-As a result, after Step~3(a), Step~4 will solve the problem, in every
-iteration cutting the matrix by one row and one column.
+Consequently, once Step~3(a) is reached, the matrix contains $n$ independent
+zeros, and Step~4 finds them, reducing the matrix by one row and one column at
+each iteration. The following remark explains why Step~4 may have to undo an
+arbitrary choice.
 
-\subsection{Step 3(b)}
+\begin{remark}\label{rem:step4}
+Unique assignments in Step~4 are always safe: if a row (or column) of the
+remaining matrix contains exactly one zero, every set of independent zeros
+that covers all remaining rows must contain this zero. An arbitrary choice,
+however, can lead to a dead end. For example, the matrix
+\[
+  \begin{bmatrix}
+    0 & 0 & 1 & 1\\
+    0 & 0 & 1 & 1\\
+    1 & 0 & 0 & 0\\
+    1 & 1 & 0 & 0
+  \end{bmatrix}
+\]
+has $4$ independent zeros on its diagonal, but no row or column contains
+exactly one zero. If we select $a_{32}$ arbitrarily, then the only zeros left
+in rows $1$ and $2$ both lie in column $1$, and the assignment cannot be
+completed. In this case we undo the choice and select a different zero. Since
+$n$ independent zeros exist by Lemma~\ref{lem:lines}, trying all possible
+arbitrary choices in this way always succeeds after finitely many steps.
+\end{remark}
 
-Now we should show that after Step~3(b) the solution of the new matrix remains
-the same, and that the algorithm will halt, that is, it will finish in finitely
-many steps and will not get into an infinite loop
+\subsection{Step 3(b)}\label{sec:step3b}
+
+It remains to show that Step~3(b) does not change the optimal assignments, and
+that the algorithm terminates, that is, it finishes after finitely many steps
+instead of entering an infinite loop
 $3 \to 3(\mathrm{b}) \to 3 \to 3(\mathrm{b}) \to \cdots$.
 
-\paragraph{Termination.}
-First of all, every time we perform Step~3(b) we add one more $0$ to the
-matrix, which eventually leads to all zeros in the matrix if the property
-$k = n$ is not satisfied before.
-
 \paragraph{The optimal assignment is preserved.}
-Second, we preserve the optimal assignment. Write $\delta$ for the minimum
-uncovered number $m$ from Step~3(b). The transformation in Step~3(b) is
-equivalent to this one~\cite{wiki-hungarian}, which we denote by $R^{-}C^{+}$:
+Let $\delta$ denote the smallest uncovered entry $m$ from Step~3(b). The
+transformation in Step~3(b) is equivalent to the following
+one~\cite{wiki-hungarian}, which we denote by $R^{-}C^{+}$:
 \begin{itemize}
-  \item subtracting $\delta$ from each uncovered row;
-  \item adding $\delta$ to each covered column.
+  \item subtract $\delta$ from every uncovered row;
+  \item add $\delta$ to every covered column.
 \end{itemize}
-Indeed, let us fix an arbitrary cell $a_{ij}$, try both transformations and see
-what happens:
+To see this, fix an arbitrary entry $a_{ij}$ and compare the effect of the two
+transformations:
 
 \begin{center}
 \renewcommand{\arraystretch}{1.4}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{6.4cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{6.5cm}}
   \toprule
-  Cell $a_{ij}$ & Step 3(b) & $R^{-}C^{+}$\\
+  Entry $a_{ij}$ & Step 3(b) & $R^{-}C^{+}$\\
   \midrule
-  Not covered
+  Uncovered
     & $a'_{ij} = a_{ij} - \delta$
     & $a'_{ij} = a_{ij} - \delta$ \quad (uncovered row)\\
-  Covered by row, not by column
-    & $a'_{ij} = a_{ij}$ \quad (nothing)
-    & $a'_{ij} = a_{ij}$ \quad (nothing)\\
-  Covered by column, not by row
-    & $a'_{ij} = a_{ij}$ \quad (nothing)
-    & $a'_{ij} = a_{ij} + \delta - \delta = a_{ij}$ \quad (uncovered row and
+  Covered by a row only
+    & $a'_{ij} = a_{ij}$ \quad (unchanged)
+    & $a'_{ij} = a_{ij}$ \quad (unchanged)\\
+  Covered by a column only
+    & $a'_{ij} = a_{ij}$ \quad (unchanged)
+    & $a'_{ij} = a_{ij} + \delta - \delta = a_{ij}$ \quad (uncovered row,
       covered column)\\
   Covered by both
     & $a'_{ij} = a_{ij} + \delta$
@@ -184,21 +235,55 @@ what happens:
 \end{tabular}
 \end{center}
 
-This representation is useful because one may consider any complete
-assignment: it contains exactly one element in each row and in each column.
-The total change in its cost is
+This formulation is useful because it makes it easy to see what happens to an
+arbitrary assignment $\sigma$, which contains exactly one entry in each row and
+exactly one in each column. Let $k_r$ be the number of covered rows and $k_c$
+the number of covered columns. The $n - k_r$ entries of $\sigma$ in uncovered
+rows decrease by $\delta$, and the $k_c$ entries in covered columns increase by
+$\delta$. Since the total number of covering lines is $k = k_r + k_c$, the
+cost of $\sigma$ changes by
+\begin{equation}\label{eq:shift}
+  c_{A'}(\sigma) - c_A(\sigma) = -\delta\,(n - k_r) + \delta\, k_c
+  = -\delta\,(n - k).
+\end{equation}
+This quantity does not depend on $\sigma$. Hence the cost of every assignment
+changes by the same amount, and, by the same argument as in
+Section~\ref{sec:steps12}, the optimal assignments remain the same and
 \[
-  -\delta\,(n - k_r) + \delta\, k_c,
+  \opt(A') = \opt(A) - \delta\,(n - k).
 \]
-where
-\begin{itemize}
-  \item $k_r$ is the number of covered rows,
-  \item $k_c$ is the number of covered columns.
-\end{itemize}
-Since the total number of covering lines is $k = k_r + k_c$, the change becomes
+
+\paragraph{Termination.}
+By the assumption of Theorem~\ref{thm:main}, the entries of $A$ are integers.
+Every step of the algorithm only adds and subtracts integers (the maximum
+entry, row and column minima, and $\delta$), so all entries remain integers.
+We also show that they remain non-negative. Before Step~3(b), every uncovered
+entry is positive: it is non-negative, and it is not $0$, since the lines
+cover all zeros. Hence $\delta \geq 1$, and after subtracting $\delta$ every
+uncovered entry is still non-negative; the other entries do not decrease.
+
+Since all entries are non-negative, $\opt(A) \geq 0$ at every stage of the
+algorithm. On the other hand, in Step~3(b) we have $k < n$, so by
+\eqref{eq:shift} each application of Step~3(b) decreases $\opt(A)$ by
+$\delta\,(n - k) \geq 1$. A non-negative integer can be decreased by at least
+$1$ only finitely many times. Therefore Step~3(b) is applied at most
+$\opt(A^{(2)})$ times, where $A^{(2)}$ is the matrix obtained after Step~2, and
+the algorithm reaches Step~4 after finitely many steps.
+
+\subsection{Conclusion}\label{sec:conclusion}
+
+Let $A^{(4)}$ be the matrix when Step~4 is reached. By
+Sections~\ref{sec:steps12} and~\ref{sec:step3b}, $A^{(4)}$ has the same optimal
+assignments as the matrix we started with in Step~1. By
+Lemma~\ref{lem:lines}, $A^{(4)}$ has $n$ independent zeros, and Step~4 finds
+them (Remark~\ref{rem:step4}). Their positions form an assignment $\sigma$ with
+$c_{A^{(4)}}(\sigma) = 0$. Since all entries of $A^{(4)}$ are non-negative,
+$c_{A^{(4)}}(\pi) \geq 0$ for every $\pi \in S_n$, so $\sigma$ is optimal for
+$A^{(4)}$ and therefore also for the original matrix.
+
+Finally, if Step~0 was applied, then for every $\sigma \in S_n$,
 \[
-  \delta\,(k - n).
+  c_{A'}(\sigma) = n \max_{i,j} a_{ij} - c_A(\sigma),
 \]
-This quantity is independent of the assignment. Hence every complete
-assignment changes its cost by the same amount, and the optimal assignment
-remains the same.
+so an assignment minimizes the cost for $A'$ if and only if it maximizes the
+cost for $A$. This completes the proof of Theorem~\ref{thm:main}. \qed

@@ -1,14 +1,14 @@
-\section{Idea}
+\section{Idea}\label{sec:idea}
 
-The algorithm does not find the optimal index set of the matrix directly.
-It transforms the matrix into a bunch of different matrices which are similar
-to the original matrix in the sense that the solution is the same for all of
-them. The aim is to get a matrix with such a simple structure that it is
-obvious how to find the solution for it.
+The algorithm does not look for an optimal assignment of the matrix directly.
+Instead, it transforms the matrix into a sequence of other matrices that are
+equivalent to the original one, in the sense that all of them have the same
+optimal assignments. The goal is to arrive at a matrix whose structure is so
+simple that its solution is obvious.
 
 \begin{example}
-Let us assume that we have a matrix with non-negative entries, and in every row
-and every column exactly one zero exists:
+Suppose the matrix has non-negative entries and every row and every column
+contains exactly one zero:
 \[
   \begin{bmatrix}
     0 & 1 & 2\\
@@ -16,11 +16,14 @@ and every column exactly one zero exists:
     1 & 0 & 2
   \end{bmatrix}.
 \]
-Then the solution should be $\{a_{11};\, a_{23};\, a_{32}\}$.
+Then the solution is $\{(1,1), (2,3), (3,2)\}$: its sum is $0$, and no
+assignment can have a negative sum, since all entries are non-negative.
 \end{example}
 
-In case the matrix has zeros in every column and row, but there may be more
-than one of them:
+Now suppose that every row and every column contains a zero, but some of them
+may contain more than one: One may want to just use some greedy approach
+and select the first zero in the first row, then the second from the second row etc.
+but this might easly fail inseded
 \[
   \begin{bmatrix}
     0 & 0 & 1\\
@@ -37,15 +40,16 @@ than one of them:
     \pick{0}
   \end{bmatrix}
   \;\longrightarrow\;
-  \{a_{23};\, a_{12};\, a_{31}\}.
+  \{(2,3), (1,2), (3,1)\}.
 \]
-We may find a zero that is the only one in its column or row, take it as the
-first index, and delete its row and column. We continue until we get all $n$
-indices, if it is possible.
+In this case we look for a zero that is the only zero in its row or column,
+select its position as the first element of the solution, and delete its row
+and column. We repeat this on the smaller matrix until all $n$ positions have
+been selected, if this is possible.
 
-\subsection*{When the greedy choice fails}
+\subsection*{When there are no uniqe zeros}
 
-In case there is no such element, like here,
+If there is no such zero, as in the matrix
 \[
   \begin{bmatrix}
     0 & 1 & 0\\
@@ -53,12 +57,12 @@ In case there is no such element, like here,
     1 & 0 & 1
   \end{bmatrix},
 \]
-there are a few different solutions, and, as in the last example, the greedy
-choice may be not optimal. For example, if we take the first element to cover
-the first row, then the second, then in the last step only the element $1$
-will remain.
+there may be several different solutions, and the greedy approach used in the
+previous example may fail to find an optimal one. For instance, if we select
+the first zero in the first row and then the first available zero in the second
+row, only the entry $1$ remains in the last step.
 
-\paragraph{Bad solution.}
+\paragraph{A bad choice.}
 \[
   \begin{bmatrix}
     0 & 1 & 0\\
@@ -66,33 +70,33 @@ will remain.
     1 & 0 & 1
   \end{bmatrix}
   \to
-  \underset{\{a_{11}\}}{%
+  \underset{\{(1,1)\}}{%
   \begin{bmatrix}
     \pick{0} & \del{1} & \del{0}\\
     \del{0} & 0 & 0\\
     \del{1} & 0 & 1
   \end{bmatrix}}
   \to
-  \underset{\{a_{11};\, a_{22}\}}{%
+  \underset{\{(1,1), (2,2)\}}{%
   \begin{bmatrix}
     \pick{0} & \del{1} & \del{0}\\
     \del{0} & \pick{0} & \del{0}\\
     \del{1} & \del{0} & 1
   \end{bmatrix}}
   \to
-  \underset{\{a_{11};\, a_{22};\, a_{33}\}}{%
+  \underset{\{(1,1), (2,2), (3,3)\}}{%
   \begin{bmatrix}
     \pick{0} & \del{1} & \del{0}\\
     \del{0} & \pick{0} & \del{0}\\
     \del{1} & \del{0} & \pick{1}
   \end{bmatrix}}
 \]
-and the sum is $1$ instead of $0$.
+The resulting sum is $1$ instead of $0$.
 
-\paragraph{Fix.}
-In this case we can pass through the matrix from the upper-left corner to the
-lower-right corner and turn the zeros which have other zeros both in their row
-and in their column into, for example, $1$:
+\paragraph{A fix.}
+In this case we can traverse the matrix from the upper-left corner to the
+lower-right corner and replace every zero that has another zero both in its
+row and in its column by a positive number, for example $1$:
 \[
   \begin{bmatrix}
     0 & 1 & 0\\
@@ -118,9 +122,38 @@ and in their column into, for example, $1$:
     1 & 0 & 1
   \end{bmatrix}.
 \]
-The solution will be $0$ as well: it cannot be bigger, because in every row and
-column there is one $0$, and it cannot be less, because we have only
-non-negative elements. The solution is
+The optimal sum is still $0$: it cannot be larger, because every row and every
+column now contains exactly one zero, and it cannot be smaller, because all
+entries are non-negative. The solution is
 \[
-  \{a_{13};\, a_{21};\, a_{32}\}, \qquad \text{sum} = 0.
+  \{(1,3), (2,1), (3,2)\}, \qquad \text{sum} = 0.
 \]
+
+\begin{remark}\label{rem:fix}
+The fix above works for this particular matrix, but it is only an
+illustration: in general it can destroy every optimal solution. Consider, for
+example, the matrix
+\[
+  \begin{bmatrix}
+    0 & 0 & 1\\
+    1 & 0 & 1\\
+    0 & 1 & 0
+  \end{bmatrix},
+\]
+whose optimal sum is $0$, attained by $\{(1,1), (2,2), (3,3)\}$. The first zero,
+$a_{11}$, has another zero in its row ($a_{12}$) and in its column ($a_{31}$),
+so the traversal replaces it by $1$; after that, no other zero has this
+property, and we obtain
+\[
+  \begin{bmatrix}
+    \changed{1} & 0 & 1\\
+    1 & 0 & 1\\
+    0 & 1 & 0
+  \end{bmatrix}.
+\]
+Now the only zeros of rows $1$ and $2$ both lie in column $2$, so no assignment
+with sum $0$ remains, and the optimal sum of the new matrix is $1$. This is why
+the algorithm in Section~\ref{sec:algorithm} never turns zeros into positive
+numbers in this way; instead, it changes the matrix only by operations that
+provably preserve the optimal assignments (see Section~\ref{sec:proof}).
+\end{remark}

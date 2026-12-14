@@ -17,15 +17,20 @@
 % ---------- Theorem-like environments ----------
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem*{konig}{K\H{o}nig's theorem (graph theory)}
 \theoremstyle{definition}
-\newtheorem{definition}{Definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
 \newtheorem{algo}{Algorithm}
 \newtheorem*{example}{Example}
 
 % ---------- Macros ----------
-\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\defeq}{\overset{\text{def}}{=}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\opt}{opt}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
 \newcommand{\pick}[1]{\boxed{#1}}            % chosen (assigned) entry
 \newcommand{\del}[1]{\textcolor{gray!60}{#1}} % entry in a deleted row/column
 \newcommand{\changed}[1]{\textcolor{red!70!black}{#1}}
