@@ -254,21 +254,45 @@ Section~\ref{sec:steps12}, the optimal assignments remain the same and
 \]
 
 \paragraph{Termination.}
-By the assumption of Theorem~\ref{thm:main}, the entries of $A$ are integers.
-Every step of the algorithm only adds and subtracts integers (the maximum
-entry, row and column minima, and $\delta$), so all entries remain integers.
-We also show that they remain non-negative. Before Step~3(b), every uncovered
-entry is positive: it is non-negative, and it is not $0$, since the lines
-cover all zeros. Hence $\delta \geq 1$, and after subtracting $\delta$ every
-uncovered entry is still non-negative; the other entries do not decrease.
+Denote by $B$ the current matrix just before some application of Step~3(b),
+and by $B'$ the matrix right after it. We show that the following two
+properties hold for $B$ at every iteration:
+\begin{enumerate}[label=(\roman*)]
+  \item\label{it:int} all entries of $B$ are integers;
+  \item\label{it:nonneg} all entries of $B$ are non-negative.
+\end{enumerate}
+Both properties hold after Step~2: the entries of $A$ are integers by the
+assumption of Theorem~\ref{thm:main}, Steps~0--2 only subtract integers (the
+maximum entry and the row and column minima), and after Steps~1 and~2 all
+entries are non-negative (Section~\ref{sec:steps12}). Steps~3(a) and~4 do not
+change the matrix.
 
-Since all entries are non-negative, $\opt(A) \geq 0$ at every stage of the
-algorithm. On the other hand, in Step~3(b) we have $k < n$, so by
-\eqref{eq:shift} each application of Step~3(b) decreases $\opt(A)$ by
-$\delta\,(n - k) \geq 1$. A non-negative integer can be decreased by at least
-$1$ only finitely many times. Therefore Step~3(b) is applied at most
-$\opt(A^{(2)})$ times, where $A^{(2)}$ is the matrix obtained after Step~2, and
-the algorithm reaches Step~4 after finitely many steps.
+Now assume that \ref{it:int} and \ref{it:nonneg} hold for $B$, and that
+Step~3(b) is applied, that is, $k < n$. Then at least one row and at least one
+column are not covered, so the entry at their intersection is uncovered, and
+$\delta$ is well defined. Every uncovered entry is non-negative
+by~\ref{it:nonneg}, and it is not $0$, since the lines cover all zeros. Hence
+every uncovered entry is a positive integer, and therefore
+\[
+  \delta \geq 1.
+\]
+Since $\delta$ is an integer, the entries of $B'$ are integers again. Every
+uncovered entry is at least $\delta$, so after subtracting $\delta$ it is
+still non-negative, and the other entries do not decrease. Thus
+\ref{it:int} and \ref{it:nonneg} hold for $B'$ as well.
+
+By~\ref{it:int} and~\ref{it:nonneg}, $\opt(B)$ is a non-negative integer at
+every iteration. On the other hand, by~\eqref{eq:shift},
+\[
+  \opt(B') = \opt(B) - \delta\,(n - k) \leq \opt(B) - 1,
+\]
+because $\delta \geq 1$ and $n - k \geq 1$. A non-negative integer can be
+decreased by at least $1$ only finitely many times. Therefore Step~3(b) is
+applied at most $\opt(A^{(2)})$ times, where $A^{(2)}$ is the matrix obtained
+after Step~2, and the algorithm reaches Step~4 after finitely many steps.
+Finally, Step~4 itself terminates, since each assignment removes one row and
+one column, and there are only finitely many arbitrary choices to undo
+(Remark~\ref{rem:step4}).
 
 \subsection{Conclusion}\label{sec:conclusion}
 
